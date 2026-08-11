@@ -1,0 +1,45 @@
+{
+  "endpoint": "LD50_Zhu",
+  "metric": "MAE",
+  "split": "official TDC scaffold split",
+  "sota": 0.552,
+  "protocol": "CHEMELEON foundation (chemprop 2.3.1, pretrained ~50M molecules), 5 independent runs x ensemble of 3; regression MAE loss, 40 epochs, 0.9/0.1 train/val split inside train_val for early stopping",
+  "mode": "reproduce",
+  "quick": false,
+  "runs": 5,
+  "ensemble_per_run": 3,
+  "seeds": [
+    111,
+    222,
+    333,
+    444,
+    555
+  ],
+  "individual_mae": [
+    0.5124499921447903,
+    0.5151301222823635,
+    0.5082856005187191,
+    0.4901721115471358,
+    0.5087565023680649
+  ],
+  "mean_mae": 0.5069588657722147,
+  "std_mae": 0.008760236773350031,
+  "tdc_evaluate_many": {
+    "mean": 0.507,
+    "std": 0.009
+  },
+  "gap_to_sota": -0.04500000000000004,
+  "beat_sota": true,
+  "dataset_sha256": "829fbb7c0692a765a991d1c5ed77fdd235fea44848c8fdcac8f27e01bcc35a6b",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "Windows-11-10.0.28000-SP0",
+    "numpy": "2.4.6",
+    "scikit_learn": "1.9.0",
+    "pandas": "2.3.3",
+    "chemprop": "2.3.1",
+    "torch": "2.10.0+rocm7.12.0a20260204"
+  },
+  "recorded_at": "2026-08-11T14:55:34.694785",
+  "runtime_seconds": 7.697009086608887
+}

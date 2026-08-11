@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# TDC cache and generated predictions are reproducible, not source artifacts.
+data/*
+!data/.gitkeep
+output/*.npz
+output/cache/
+output/ld50_smoke_results.json
+output/ld50_smoke_predictions.npz
+chemeleon_run*/
+
+# chemprop training caches
+output/train_cache/
