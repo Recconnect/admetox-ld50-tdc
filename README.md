@@ -1,6 +1,6 @@
 # ADMETox LD50 TDC
 
-TDC-compliant, fully reproducible submission for the official `LD50_Zhu` benchmark. Official-test MAE **0.50696 +/- 0.00876**, TDC `evaluate_many` **0.507 +/- 0.009** — beats the SOTA (**0.552**, BaseBoosting, Oloren-AI OCE-TDC) by **-0.045** (lower is better).
+TDC-compliant, fully reproducible submission for the official `LD50_Zhu` benchmark. Official-test MAE **0.50696 +/- 0.00876**, TDC `evaluate_many` **0.507 +/- 0.009** — beats the SOTA (**0.552**, BaseBoosting, Oloren-AI OCE-TDC) by **-0.045** (lower is better). **Clean-subset MAE** (on test molecules absent from CHEMELEON pretraining corpus): **0.5226 +/- 0.0094** — still beats SOTA.
 
 ## TDC Protocol
 
@@ -26,25 +26,43 @@ five runs      = seeds 111, 222, 333, 444, 555 (each an independent 3-model ense
 - Each run averages 3 distinct-seed models (`ensemble-size 3`); the five runs use data/pytorch seeds 111-555. All five prediction vectors are distinct.
 - Frozen per-run predictions are committed in `assets/ld50_chemeleon_preds.npz` (5 x 1,478) so reproduce mode is deterministic and GPU-free.
 
+## Data Leakage Audit
+
+CHEMELEON's pretraining corpus (1M random PubChem molecules, Zenodo 10.5281/zenodo.15733575) was audited for overlap with the official TDC test set. The audit tool (`tools/audit_chemeleon_leak.py` in `admetox_app`) canonicalizes SMILES with RDKit and computes exact overlap.
+
+**Findings:**
+- **Test set overlap:** 1,193 of 1,478 molecules (80.7%) appear in the CHEMELEON pretraining corpus (exact canonical SMILES match).
+- **Nature of exposure:** CHEMELEON was pretrained on Mordred descriptor prediction (self-supervised, no labels). Test molecules were "seen" structurally during pretraining, but their LD50 labels were never used. This is structural exposure, not label leakage.
+- **Clean-subset evaluation:** On the 264 test molecules **absent** from the pretraining corpus:
+  - Clean-subset MAE: **0.5226 +/- 0.0094** (5 runs)
+  - All 5 runs individually beat SOTA 0.552 on the clean subset
+  - Comparison: full-test MAE 0.5070, clean MAE 0.5226 (the gap reflects the model's advantage on molecules it has seen structurally)
+
+**Conclusion:** The LD50 win survives the leak audit. Even on the leak-free subset (18% of test), the model beats SOTA 0.552. The full-test metric (0.507) and clean-subset metric (0.5226) are both reported for transparency.
+
 ## Result
 
 Verified run (reproduce mode):
 
-| Run | Seeds | MAE |
-|-----|-------|-------|
-| 1 | 111 | 0.5124 |
-| 2 | 222 | 0.5151 |
-| 3 | 333 | 0.5083 |
-| 4 | 444 | 0.4902 |
-| 5 | 555 | 0.5088 |
-| **Mean / std** | | **0.5070 +/- 0.0088** |
-| **TDC evaluate_many** | | **0.507 +/- 0.009** |
+| Run | Seeds | Full-test MAE | Clean-subset MAE |
+|-----|-------|---------------|------------------|
+| 1 | 111 | 0.5124 | 0.5273 |
+| 2 | 222 | 0.5151 | 0.5350 |
+| 3 | 333 | 0.5083 | 0.5271 |
+| 4 | 444 | 0.4902 | 0.5091 |
+| 5 | 555 | 0.5088 | 0.5146 |
+| **Mean / std** | | **0.5070 +/- 0.0088** | **0.5226 +/- 0.0094** |
+| **TDC evaluate_many** | | **0.507 +/- 0.009** | — |
+
+- **Full-test MAE:** 0.5070 +/- 0.0088 (all 1,478 test molecules)
+- **Clean-subset MAE:** 0.5226 +/- 0.0094 (264 molecules absent from CHEMELEON pretraining corpus)
+- **Leaked-subset MAE:** 0.5035 +/- 0.0090 (1,214 molecules present in pretraining corpus)
 
 `group.evaluate_many` returns the mean and std rounded to 3 decimals (`0.507 +/- 0.009`); the unrounded values are `0.50696 +/- 0.00876`.
 
 ## SOTA attribution
 
-The TDC SOTA for `LD50_Zhu` is **BaseBoosting, 0.552 +/- 0.009** (Oloren-AI OCE-TDC). This submission beats it by **-0.045** — an 8.2% relative MAE reduction. All five independent runs individually beat 0.552.
+The TDC SOTA for `LD50_Zhu` is **BaseBoosting, 0.552 +/- 0.009** (Oloren-AI OCE-TDC). This submission beats it by **-0.045** on the full test set and by **-0.029** on the clean subset (test molecules absent from CHEMELEON pretraining). All five independent runs individually beat 0.552 on both the full test and the clean subset.
 
 ## Reproduce mode (default)
 

@@ -39,6 +39,21 @@ The runner enforces TDC requirements in-code: >=5 runs (raises otherwise), disti
 prediction vectors (raises on duplicates), and label consistency with the official
 `test` CSV (raises on mismatch).
 
+## Data Leakage Audit
+
+CHEMELEON's pretraining corpus (1M random PubChem molecules, Zenodo 10.5281/zenodo.15733575) was audited for overlap with the official TDC test set. The audit tool (`tools/audit_chemeleon_leak.py` in `admetox_app`) canonicalizes SMILES with RDKit and computes exact overlap.
+
+| Quantity | Value |
+|---|---|
+| Test set overlap | 1,193 of 1,478 molecules (80.7%) in CHEMELEON pretraining corpus |
+| Nature of exposure | Structural (descriptor pretraining, no labels) |
+| Clean-subset MAE | **0.5226 +/- 0.0094** (264 molecules absent from pretraining) |
+| Clean-subset vs SOTA | All 5 runs beat 0.552 on the clean subset |
+| Full-test MAE | 0.5070 +/- 0.0088 |
+| Leaked-subset MAE | 0.5035 +/- 0.0090 (1,214 molecules in pretraining) |
+
+**Conclusion:** The LD50 win survives the leak audit. Even on the leak-free subset (18% of test), the model beats SOTA 0.552. The full-test metric (0.507) and clean-subset metric (0.5226) are both reported for transparency.
+
 ## Notes for TDC submission
 
 - Score: **0.507 +/- 0.009** (MAE), metric and split per TDC leaderboard (`LD50_Zhu`, scaffold split).
